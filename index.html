@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兩性社交知識與金句寶典</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+    <div id="app" class="max-w-4xl mx-auto p-3 sm:p-6 relative h-screen flex flex-col">
+        
+        <!-- 頂部導航 -->
+        <div class="flex overflow-x-auto whitespace-nowrap gap-4 mb-4 border-b border-gray-300 pb-3 no-scrollbar shrink-0">
+            <button @click="currentTab = 'knowledge'" :class="{'text-blue-600 font-bold border-b-2 border-blue-600': currentTab === 'knowledge', 'text-gray-500': currentTab !== 'knowledge'}" class="pb-2 text-base px-1 transition-colors">階段知識點</button>
+            <button @click="currentTab = 'golden'" :class="{'text-yellow-600 font-bold border-b-2 border-yellow-600': currentTab === 'golden', 'text-gray-500': currentTab !== 'golden'}" class="pb-2 text-base px-1 transition-colors">階段金句</button>
+            <button @click="currentTab = 'deepchat'" :class="{'text-indigo-600 font-bold border-b-2 border-indigo-600': currentTab === 'deepchat', 'text-gray-500': currentTab !== 'deepchat'}" class="pb-2 text-base px-1 transition-colors">深聊方法</button>
+            <button @click="currentTab = 'types'" :class="{'text-pink-600 font-bold border-b-2 border-pink-600': currentTab === 'types', 'text-gray-500': currentTab !== 'types'}" class="pb-2 text-base px-1 transition-colors">女性九型</button>
+            <button @click="currentTab = 'theory'" :class="{'text-green-600 font-bold border-b-2 border-green-600': currentTab === 'theory', 'text-gray-500': currentTab !== 'theory'}" class="pb-2 text-base px-1 transition-colors">兩性理論</button>
+            <button @click="currentTab = 'mindset'" :class="{'text-purple-600 font-bold border-b-2 border-purple-600': currentTab === 'mindset', 'text-gray-500': currentTab !== 'mindset'}" class="pb-2 text-base px-1 transition-colors">心態與備份</button>
+        </div>
+
+        <!-- 內容區 -->
+        <div class="flex-1 overflow-y-auto pb-10">
+
+            <!-- 模組 1：階段聊天知識點 -->
+            <div v-show="currentTab === 'knowledge'" class="animate-fade-in">
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-5 text-sm text-blue-800 rounded shadow-sm">
+                    核心心法與底層邏輯：分為[破冰]、[了解]、[熟悉]、[舒適]、[曖昧兌現] (可自行新增小標題與內容)
+                </div>
+                <div class="space-y-5">
+                    <div v-for="(stage, stageIndex) in knowledgePoints" :key="stage.id" class="bg-white p-4 sm:p-5 rounded-lg shadow-sm border border-gray-200">
+                        <div class="flex justify-between items-center mb-3 border-b pb-2">
+                            <input v-model="stage.title" @blur="saveData" class="text-lg font-bold w-2/3 border-b-2 border-transparent focus:border-blue-500 focus:outline-none bg-transparent text-blue-900" placeholder="輸入階段或小標題">
+                            <button @click="removeStageKP(stageIndex)" class="text-red-400 text-xs hover:text-red-600">刪除分類</button>
+                        </div>
+                        <div class="space-y-3 mb-3">
+                            <div v-for="item in stage.items" :key="item.id" class="flex items-start gap-2 bg-gray-50 p-2 rounded">
+                                <span class="text-gray-400 mt-1 text-sm">-</span>
+                                <textarea v-model="item.text" @blur="saveData" rows="2" class="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 resize-none text-gray-700" placeholder="輸入知識點..."></textarea>
+                                <button @click="removeItemKP(stage, item)" class="text-gray-300 hover:text-red-400 font-bold px-1 mt-1 text-sm">X</button>
+                            </div>
+                        </div>
+                        <button @click="addItemKP(stage)" class="text-xs text-blue-600 font-semibold hover:bg-blue-100 bg-blue-50 px-3 py-1.5 rounded">+ 新增知識點</button>
+                    </div>
+                </div>
+                <button @click="addStageKP" class="mt-5 w-full border-2 border-dashed border-blue-300 p-3 text-center text-blue-500 hover:bg-blue-50 font-bold rounded-lg transition">+ 新增知識點分類 (小標題)</button>
+            </div>
+
+            <!-- 模組 2：階段聊天金句 -->
+            <div v-show="currentTab === 'golden'" class="animate-fade-in">
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-3 mb-4 text-sm text-yellow-800 rounded shadow-sm">
+                    實戰招式與話術庫：各階段可以直接套用或改寫的聊天金句。
+                </div>
+                <!-- 搜尋框 -->
+                <input v-model="searchGolden" placeholder="搜尋金句關鍵字..." class="w-full border border-gray-300 p-2 rounded-lg mb-5 text-sm focus:outline-none focus:border-yellow-500">
+                
+                <div class="space-y-5">
+                    <div v-for="stage in filteredGolden" :key="stage.id" class="bg-white p-4 sm:p-5 rounded-lg shadow-sm border border-yellow-200">
+                        <div class="flex justify-between items-center mb-3 border-b border-yellow-100 pb-2">
+                            <input v-model="stage.title" @blur="saveData" class="text-lg font-bold w-2/3 border-b-2 border-transparent focus:border-yellow-500 focus:outline-none bg-transparent text-yellow-800" placeholder="輸入階段或小標題">
+                            <button @click="removeStageGS(stage)" class="text-red-400 text-xs hover:text-red-600">刪除分類</button>
+                        </div>
+                        <div class="space-y-3 mb-3">
+                            <div v-for="item in stage.items" :key="item.id" class="flex items-start gap-2 bg-yellow-50/50 p-2 rounded border border-yellow-100">
+                                <span class="text-yellow-600 mt-1 text-sm font-bold">></span>
+                                <textarea v-model="item.text" @blur="saveData" rows="2" class="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 resize-none text-gray-800" placeholder="輸入金句話術..."></textarea>
+                                <button @click="removeItemGS(stage, item)" class="text-yellow-400 hover:text-red-400 font-bold px-1 mt-1 text-sm">X</button>
+                            </div>
+                        </div>
+                        <button @click="addItemGS(stage)" class="text-xs text-yellow-700 font-semibold hover:bg-yellow-200 bg-yellow-100 px-3 py-1.5 rounded">+ 新增金句</button>
+                    </div>
+                    <div v-if="filteredGolden.length === 0" class="text-center text-gray-400 text-sm py-5">找不到符合的金句</div>
+                </div>
+                <button v-show="!searchGolden" @click="addStageGS" class="mt-5 w-full border-2 border-dashed border-yellow-300 p-3 text-center text-yellow-600 hover:bg-yellow-50 font-bold rounded-lg transition">+ 新增金句分類 (小標題)</button>
+            </div>
+
+            <!-- 模組 3：深聊方法與句型 -->
+            <div v-show="currentTab === 'deepchat'" class="animate-fade-in">
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 p-3 mb-4 text-sm text-indigo-800 rounded shadow-sm">
+                    觸及靈魂深處的技巧：支援自訂深聊小標題、理論內容，下方可寫下實戰造句筆記。
+                </div>
+                <!-- 搜尋框 -->
+                <input v-model="searchDeepChat" placeholder="搜尋深聊關鍵字或筆記..." class="w-full border border-gray-300 p-2 rounded-lg mb-5 text-sm focus:outline-none focus:border-indigo-500">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div v-for="method in filteredDeepChat" :key="method.id" class="bg-white p-4 rounded-lg shadow-sm border border-indigo-100 flex flex-col relative">
+                        <button @click="removeDeepChat(method)" class="absolute top-3 right-3 text-red-300 hover:text-red-500 text-xs">刪除</button>
+                        <input v-model="method.title" @blur="saveData" class="text-md font-bold text-indigo-800 mb-2 border-b border-indigo-50 pb-2 focus:outline-none focus:border-indigo-300 w-11/12 bg-transparent" placeholder="輸入深聊小標題">
+                        <textarea v-model="method.desc" @blur="saveData" rows="3" class="text-sm text-gray-700 mb-4 bg-transparent border-none p-0 focus:ring-0 resize-none w-full" placeholder="輸入方法說明或理論..."></textarea>
+                        <div class="mt-auto bg-gray-50 p-3 rounded border border-gray-200">
+                            <label class="text-xs font-bold text-gray-500 block mb-1">我的造句筆記：</label>
+                            <textarea v-model="method.note" @blur="saveData" rows="3" class="w-full bg-transparent border-none p-0 focus:ring-0 text-sm text-indigo-900 placeholder-gray-400 resize-none" placeholder="記錄你實戰中用過的句子..."></textarea>
+                        </div>
+                    </div>
+                    <div v-if="filteredDeepChat.length === 0" class="text-center text-gray-400 text-sm py-5 col-span-full">找不到符合的深聊筆記</div>
+                </div>
+                <button v-show="!searchDeepChat" @click="addDeepChat" class="mt-5 w-full border-2 border-dashed border-indigo-200 p-3 text-center text-indigo-500 hover:bg-indigo-50 font-bold rounded-lg transition">+ 新增深聊方法 (小標題)</button>
+            </div>
+
+            <!-- 模組 4：九型女性分類庫 -->
+            <div v-show="currentTab === 'types'" class="animate-fade-in space-y-4">
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">1號女生：男性思維者</h3>
+                    <p class="text-sm text-gray-700 mb-2">獨立自主，自信高傲，我行我素，偏事業型。很不會表達愛，很難接受套路干擾。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：真情外露有吸引力。追的時間需較長，短期勿碰。追到後死心塌地。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">2號女生：溫和有耐心</h3>
+                    <p class="text-sm text-gray-700 mb-2">性格猶豫不決，優柔寡斷。善於透過溝通獲得支持。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：比較好追。不需要物質，需要出自內心的關心，在她需要幫助時出現。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">3號女生：壞脾氣、不專情還任性</h3>
+                    <p class="text-sm text-gray-700 mb-2">衝動任性，物質虛榮。有藝術氣息，重視外在與品牌。對情感慢熱。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：不要吝嗇錢，花小錢辦大事。多賄賂室友同學，注意自身打扮。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">4號女生：患得患失 (安全感)</h3>
+                    <p class="text-sm text-gray-700 mb-2">喜歡穩定，反感變故。經常悲觀恐懼，受內心折磨。重視家庭。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：需要大量時間精力投資。剛開始約會「不要選在晚上」。若躲避千萬別逼迫。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">5號女生：追求自由，保護意識強</h3>
+                    <p class="text-sm text-gray-700 mb-2">挑剔完美，喜歡嘗試新鮮事物。價值觀偏激(人上人/人下人)。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：造成「你很牛」的印象讓她崇拜。欲擒故縱，讓她自投羅網。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">6號女生：第六感/完美主義/聖母心</h3>
+                    <p class="text-sm text-gray-700 mb-2">顏控，多重標準。多愁善感，對愛情耗盡心血，過度投入會佔有黏人。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：收起大男主主義，完全尊重她。讓她覺得被需要。喜歡聽甜言蜜語。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">7號女生：慢熱但專一</h3>
+                    <p class="text-sm text-gray-700 mb-2">天生分析師，喜歡抽絲剝繭找真相。一旦確認會愛得死去活來。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：需要佐證驗證你靠不靠譜。耐心溝通，一旦拿下，你就是她的全部。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">8號女生：遊戲式戀人</h3>
+                    <p class="text-sm text-gray-700 mb-2">敏感，隱藏情緒。想法實際，愛情是友誼+生意夥伴+羅曼史。野心慾望漫溢。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：能快速判斷你的價值。除了真誠，你需要有優秀的外在、經濟與社會地位。</div>
+                </div>
+                <div class="border border-pink-200 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="text-lg font-bold text-pink-700 mb-1">9號女生：魅力女生 (綜合體)</h3>
+                    <p class="text-sm text-gray-700 mb-2">1到8號綜合體。社交圈極大，魅力四射。浪漫多情愛幻想，三分鐘熱度，貪心。</p>
+                    <div class="bg-pink-50 p-2 rounded text-xs text-pink-800 font-semibold">攻略：幫她成就夢想。給她足夠的新鮮感與浪漫，滿足幻想才能讓她停留。</div>
+                </div>
+            </div>
+
+            <!-- 模組 5：兩性核心理論 -->
+            <div v-show="currentTab === 'theory'" class="animate-fade-in space-y-5">
+                <section class="bg-white p-4 rounded-lg shadow-sm border border-green-200">
+                    <h3 class="text-lg font-bold text-green-700 mb-2 border-b pb-1">1. 核心觀念與心態</h3>
+                    <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1.5">
+                        <li>男女差異：男人重邏輯視覺，女人重感覺與情緒價值。不要用錢或禮物過早討好。</li>
+                        <li>好人心理學(要避免)：天命真女症、把女人捧高高、透露出渴求與不安全感、不敢帶領、委曲求全。</li>
+                        <li>廢物測試：潛意識測試你夠不夠Man。應對：不要正面回答、不要講理、保持愉快、幽默化解。</li>
+                        <li>無需求感：你本自俱足。如果她不喜歡你，找下一個就好，那是她的損失。</li>
+                    </ul>
+                </section>
+                <section class="bg-white p-4 rounded-lg shadow-sm border border-green-200">
+                    <h3 class="text-lg font-bold text-green-700 mb-2 border-b pb-1">2. 聊天框架與高級技巧</h3>
+                    <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1.5">
+                        <li>扮演身份：投其所好，暴露出自己的不同面。朋友不調情，戀人不見外。</li>
+                        <li>男女框架 vs 第三方話題：不要聊純理性的工作日常。聊星座、MBTI、感情觀、彼此的第一印象。</li>
+                        <li>推拉法則：推開(停止認同/玩笑打壓) -> 拉近(給予肯定/讚美)。製造情緒過山車。</li>
+                        <li>賦格：賦予對方特質框架對方，例如指出她內在的某個好品質，展示自己的標準。</li>
+                        <li>假定成交：跳過詢問，直接切換成她已經答應你，減少女性的心理防備。</li>
+                        <li>驕傲風趣：自大+幽默。暗示女追男的框架，傳達自信，並化解無聊對話。</li>
+                    </ul>
+                </section>
+                <section class="bg-white p-4 rounded-lg shadow-sm border border-green-200">
+                    <h3 class="text-lg font-bold text-green-700 mb-2 border-b pb-1">3. 關係升級與防禦破解</h3>
+                    <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1.5">
+                        <li>斬斷可能性(降低防備)：在吸引力不足時使用，表明「我們不可能，做朋友吧」，讓她放下戒心。</li>
+                        <li>側面表白法(A=B=C)：不要直接說我喜歡妳。說「我就喜歡有上進心的女孩」，而她剛好是。</li>
+                        <li>引導投資：讓女人為你付出時間、精力、情緒。情緒投資做好了，她會逆向合理化喜歡你。</li>
+                        <li>止損與切斷：當對方反應冷淡、敷衍時，主動切斷話題，展示高價值與無需求感。</li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- 模組 6：心態建設與備份 -->
+            <div v-show="currentTab === 'mindset'" class="animate-fade-in flex flex-col h-full">
+                <div class="bg-purple-50 border-l-4 border-purple-500 p-3 mb-3 text-sm text-purple-800 rounded shadow-sm">
+                    自我覺察區：寫下你的實戰反思、學習感悟，或隨時提醒自己的底線原則。
+                </div>
+                <textarea v-model="mindset" @blur="saveData" class="w-full flex-1 border border-purple-200 p-4 rounded-lg text-base leading-relaxed bg-white focus:outline-none focus:ring-2 focus:ring-purple-300 resize-none shadow-sm mb-4" placeholder="真正的吸引力來自於對自己生活的熱愛。允許對方不喜歡我，不強求結果..."></textarea>
+                
+                <!-- 備份區 -->
+                <div class="bg-gray-100 p-4 rounded-lg border border-gray-200 shadow-sm">
+                    <h3 class="text-sm font-bold text-gray-700 mb-2">資料備份與還原 (跨平台同步)</h3>
+                    <p class="text-xs text-gray-500 mb-3">將目前的筆記與內容匯出成檔案，傳到另一台手機或電腦上匯入即可無縫接軌。</p>
+                    <div class="flex gap-3">
+                        <button @click="exportData" class="flex-1 bg-gray-800 text-white py-2 rounded text-sm font-bold hover:bg-gray-900">匯出資料</button>
+                        <button @click="triggerFileInput" class="flex-1 border border-gray-400 text-gray-700 bg-white py-2 rounded text-sm font-bold hover:bg-gray-50">匯入資料</button>
+                        <input type="file" ref="fileInput" @change="importData" accept=".json" class="hidden">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        const defaultKnowledgePoints = [
+            { id: 'kp_1', title: '階段一：破冰', items: [
+                { id: 'k1_1', text: '避免「在幹嘛」或連續查戶口，用陳述句或冷讀開場（如推測生活區域）。' },
+                { id: 'k1_2', text: '點評對方照片細節，軟化語氣。' },
+                { id: 'k1_3', text: '找出共同點並自然點出，建立初步的安全感與熟悉感。' }
+            ]},
+            { id: 'kp_2', title: '階段二：了解', items: [
+                { id: 'k2_1', text: '拋棄工作瑣事等「第三方話題」，切入「男女框架」（星座、MBTI、性格、愛好）。' },
+                { id: 'k2_2', text: '立人設：明確交代你是誰，你的專業與來這做什麼，不經意展現高價值點。' },
+                { id: 'k2_3', text: '釋放可得性（真誠誇獎），但絕對不要表達排他性（不要讓她覺得你只認準她）。' }
+            ]},
+            { id: 'kp_3', title: '階段三：熟悉', items: [
+                { id: 'k3_1', text: '判斷好感：是否字數變多、出現語氣詞、主動找話題、分享情緒狀態。' },
+                { id: 'k3_2', text: '適度打壓與調侃：指出她無傷大雅的缺點（如很笨、吃貨），然後再拉回來肯定她。' },
+                { id: 'k3_3', text: '賦格技巧：賦予她「靠譜、溫柔」等特質，讓她為了符合你的標準而努力投資。' }
+            ]},
+            { id: 'kp_4', title: '階段四：舒適', items: [
+                { id: 'k4_1', text: '聊深層情感：過往感情經歷、感情觀、彼此第一印象，並展現同理心。' },
+                { id: 'k4_2', text: '適度自我袒露：分享自己稍微低潮或脆弱的故事，建立靈魂層面的信任與共鳴。' },
+                { id: 'k4_3', text: '不抗拒關係升級的試探，觀察她是否接受曖昧稱呼。' }
+            ]},
+            { id: 'kp_5', title: '階段五：曖昧兌現', items: [
+                { id: 'k5_1', text: '邀約前測試窗口：「這幾天啥安排？」，確認無誤後直接邀約，或用假定成交法。' },
+                { id: 'k5_2', text: '預期植入：約會前暗示肢體接觸（如牽手、抱著看電影），讓她有心理準備。' },
+                { id: 'k5_3', text: '性張力拉升：在氣氛好時，主動聊騷或幻想親熱場景。' }
+            ]}
+        ];
+
+        const defaultGoldenSentences = [
+            { id: 'gs_1', title: '階段一：破冰金句', items: [
+                { id: 'g1_1', text: '難得你想起我，開心心~ (熱啟動)' },
+                { id: 'g1_2', text: '剛才在路上看到一個背影超像你，差點就叫出名字了。(好奇開場)' },
+                { id: 'g1_3', text: '看你的照片，表面上很文靜，其實內心深處生活著一匹小野馬吧。(冷讀)' }
+            ]},
+            { id: 'gs_2', title: '階段二：了解金句', items: [
+                { id: 'g2_1', text: '妳是不是很常把妹？/沒有，我很常被妹把。(驕傲風趣)' },
+                { id: 'g2_2', text: '發現妳不是個善良靠譜的好姑娘，這點我還蠻喜歡的。(賦格)' },
+                { id: 'g2_3', text: '我就喜歡有上進心/會照顧人的女孩。(側面表白)' }
+            ]},
+            { id: 'gs_3', title: '階段三：熟悉金句', items: [
+                { id: 'g3_1', text: '很可惜我們年齡差太遠了 / 很可惜妳不是我的菜。(推開/假性拒絕)' },
+                { id: 'g3_2', text: '妳不要愛上我喔 / 妳不要色色地看著我。(反向追逐)' },
+                { id: 'g3_3', text: '我剛才看到你感覺挺喜歡的，但是我這樣，你肯定不會喜歡我，咱們做個朋友吧。(斬斷可能性)' }
+            ]},
+            { id: 'gs_4', title: '階段四：舒適金句', items: [
+                { id: 'g4_1', text: '我只給有感覺的人做飯吃。(展現標準與特權)' },
+                { id: 'g4_2', text: '如果以後，我們還能像今天這樣聊著，我們會聊些什麼？(時間錯覺-描述未來)' },
+                { id: 'g4_3', text: '你當時肯定很辛苦吧... 難怪會影響心情。(共情歸因)' }
+            ]},
+            { id: 'gs_5', title: '階段五：曖昧兌現金句', items: [
+                { id: 'g5_1', text: '過幾天和我見面千萬不要穿絲襪阿，我暈絲襪。(假定成交)' },
+                { id: 'g5_2', text: '這週末我們手拉手去看電影，坐最後一排。(預期植入)' },
+                { id: 'g5_3', text: '我會在妳挨近我的時候，偷偷告訴妳。(誘惑暗示)' }
+            ]}
+        ];
+
+        const defaultDeepChatMethods = [
+            { id: 'dc_1', title: '模糊性陳述句 (刺激探索欲)', desc: '把疑問句變成陳述句。不要問「你是做什麼的？」，改說「看你的氣質，應該是從事藝術相關的吧？」。刺激主動解釋。', note: '' },
+            { id: 'dc_2', title: '初級：會誇獎 + 比慘', desc: '觸發防備再利用好奇心。分享自己低潮經歷(展現脆弱)，拉近心理距離，讓她覺得我們是同類人。', note: '' },
+            { id: 'dc_3', title: '高級：共情歸因 + 開放式提問', desc: '深聊Combo：1.共情(你最近肯定很辛苦) 2.歸因(難怪影響心情，帶你去吃好吃的) 3.提問(喜歡辣還是淡？)', note: '' },
+            { id: 'dc_4', title: '時間錯覺法', desc: '闡述童年，描述未來。童年趣事產生「認識很久」的錯覺。未來場景：「如果那時候我們還聊著，會聊什麼？」', note: '' },
+            { id: 'dc_5', title: '情感共鳴 (講故事)', desc: '如果女人訴苦，不要講道理。講一個你有過類似經歷、相同情緒的故事。讓她覺得你懂她。', note: '' },
+            { id: 'dc_6', title: '自我自保與反轉', desc: '預測她會拒絕(如問想不想我)，馬上補一句「你這麼沒良心，一定沒想！」，化解尷尬變幽默。', note: '' }
+        ];
+
+        createApp({
+            data() {
+                return {
+                    currentTab: 'knowledge',
+                    knowledgePoints: [],
+                    goldenSentences: [],
+                    deepChatMethods: [],
+                    mindset: '',
+                    searchGolden: '',
+                    searchDeepChat: ''
+                }
+            },
+            computed: {
+                filteredGolden() {
+                    if (!this.searchGolden) return this.goldenSentences;
+                    const q = this.searchGolden.toLowerCase();
+                    return this.goldenSentences.map(stage => {
+                        const matchedItems = stage.items.filter(i => i.text.toLowerCase().includes(q));
+                        return { ...stage, items: matchedItems };
+                    }).filter(stage => stage.items.length > 0 || stage.title.toLowerCase().includes(q));
+                },
+                filteredDeepChat() {
+                    if (!this.searchDeepChat) return this.deepChatMethods;
+                    const q = this.searchDeepChat.toLowerCase();
+                    return this.deepChatMethods.filter(m => 
+                        m.title.toLowerCase().includes(q) || 
+                        m.desc.toLowerCase().includes(q) || 
+                        (m.note && m.note.toLowerCase().includes(q))
+                    );
+                }
+            },
+            mounted() {
+                this.loadData();
+            },
+            methods: {
+                generateId() { return Math.random().toString(36).substr(2, 9); },
+                
+                // 知識點
+                addStageKP() { this.knowledgePoints.push({ id: 'kp_' + this.generateId(), title: '', items: [] }); this.saveData(); },
+                removeStageKP(index) { if(confirm('確定刪除此分類？')) { this.knowledgePoints.splice(index, 1); this.saveData(); } },
+                addItemKP(stage) { stage.items.push({ id: 'k_' + this.generateId(), text: '' }); this.saveData(); },
+                removeItemKP(stage, item) { 
+                    const idx = stage.items.indexOf(item);
+                    if(idx > -1) stage.items.splice(idx, 1); 
+                    this.saveData(); 
+                },
+
+                // 金句
+                addStageGS() { this.goldenSentences.push({ id: 'gs_' + this.generateId(), title: '', items: [] }); this.saveData(); },
+                removeStageGS(stage) { 
+                    if(confirm('確定刪除此分類？')) { 
+                        const idx = this.goldenSentences.findIndex(s => s.id === stage.id);
+                        if(idx > -1) this.goldenSentences.splice(idx, 1); 
+                        this.saveData(); 
+                    } 
+                },
+                addItemGS(stage) { 
+                    const actualStage = this.goldenSentences.find(s => s.id === stage.id);
+                    if(actualStage) actualStage.items.push({ id: 'g_' + this.generateId(), text: '' }); 
+                    this.saveData(); 
+                },
+                removeItemGS(stage, item) { 
+                    const actualStage = this.goldenSentences.find(s => s.id === stage.id);
+                    if(actualStage) {
+                        const idx = actualStage.items.findIndex(i => i.id === item.id);
+                        if(idx > -1) actualStage.items.splice(idx, 1);
+                    }
+                    this.saveData(); 
+                },
+
+                // 深聊
+                addDeepChat() { this.deepChatMethods.push({ id: 'dc_' + this.generateId(), title: '', desc: '', note: '' }); this.saveData(); },
+                removeDeepChat(method) {
+                    if(confirm('確定刪除此方法？')) {
+                        const idx = this.deepChatMethods.findIndex(m => m.id === method.id);
+                        if(idx > -1) this.deepChatMethods.splice(idx, 1);
+                        this.saveData();
+                    }
+                },
+
+                // 資料存取
+                getAllData() {
+                    return { knowledgePoints: this.knowledgePoints, goldenSentences: this.goldenSentences, deepChatMethods: this.deepChatMethods, mindset: this.mindset };
+                },
+                saveData() { localStorage.setItem('datingWikiV11', JSON.stringify(this.getAllData())); },
+                loadData() {
+                    const savedData = localStorage.getItem('datingWikiV11');
+                    if (savedData) {
+                        const parsed = JSON.parse(savedData);
+                        this.knowledgePoints = parsed.knowledgePoints || JSON.parse(JSON.stringify(defaultKnowledgePoints));
+                        this.goldenSentences = parsed.goldenSentences || JSON.parse(JSON.stringify(defaultGoldenSentences));
+                        this.deepChatMethods = parsed.deepChatMethods || JSON.parse(JSON.stringify(defaultDeepChatMethods));
+                        this.mindset = parsed.mindset || '';
+                    } else {
+                        this.knowledgePoints = JSON.parse(JSON.stringify(defaultKnowledgePoints));
+                        this.goldenSentences = JSON.parse(JSON.stringify(defaultGoldenSentences));
+                        this.deepChatMethods = JSON.parse(JSON.stringify(defaultDeepChatMethods));
+                    }
+                },
+                
+                // 備份與還原
+                exportData() {
+                    const dataStr = JSON.stringify(this.getAllData(), null, 2);
+                    const blob = new Blob([dataStr], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `dating_wiki_backup_${new Date().toISOString().slice(0,10)}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                },
+                triggerFileInput() { this.$refs.fileInput.click(); },
+                importData(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const parsed = JSON.parse(e.target.result);
+                            if(parsed.knowledgePoints) this.knowledgePoints = parsed.knowledgePoints;
+                            if(parsed.goldenSentences) this.goldenSentences = parsed.goldenSentences;
+                            if(parsed.deepChatMethods) this.deepChatMethods = parsed.deepChatMethods;
+                            if(parsed.mindset !== undefined) this.mindset = parsed.mindset;
+                            this.saveData();
+                            alert("資料匯入成功！");
+                        } catch (err) {
+                            alert("檔案格式錯誤，請確保是之前匯出的備份檔。");
+                        }
+                        event.target.value = ''; // reset input
+                    };
+                    reader.readAsText(file);
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
+
